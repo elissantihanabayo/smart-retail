@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Categories - SmartRetail{% endblock %}{% block page_title %}Categories{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Categories</h4><a class="btn btn-primary" href="{% url 'category_create' %}">Add Category</a></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search category"></div><div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div></form>
+<table class="table"><thead><tr><th>Name</th><th>Description</th><th></th></tr></thead><tbody>
+{% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ c.description|default:'-' }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'category_edit' c.pk %}">Edit</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'category_delete' c.pk %}">Delete</a></td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted">No categories.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% block page_title %}Sale {{ sale.reference }}{% endblock %}{% block content %}
+<div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><div><h4 class="page-title">Sale {{ sale.reference }}</h4><div class="small-muted">{{ sale.sale_date|date:"Y-m-d H:i" }} | {{ sale.customer.name|default:'Walk-in' }}</div></div>
+<div>{% if sale.status == 'completed' %}<a class="btn btn-outline-danger" href="{% url 'sale_return' sale.pk %}">Process Return</a>{% endif %} <button class="btn btn-outline-secondary" onclick="window.print()">Print</button></div></div>
+<div class="row g-3">
+<div class="col-lg-8"><div class="card"><div class="card-body">
+<h6>Items</h6>
+<table class="table table-sm"><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.product.name }}</td><td>{{ i.quantity_total }} {{ i.product.unit_name }} {% if i.quantity_packs %}({{ i.quantity_packs }} {{ i.product.pack_name }} + {{ i.quantity_pieces }}){% endif %}</td><td>{{ i.unit_price }}</td><td>{{ i.line_total }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="text-end"><div>Subtotal: {{ sale.subtotal }}</div><div>Discount: {{ sale.discount_amount }}</div><div>Tax: {{ sale.tax_amount }}</div><div class="fs-5">Total: <strong>{{ current_business.currency }} {{ sale.total_amount }}</strong></div><div>COGS: {{ sale.cost_of_goods }}</div><div>Gross Profit: <strong class="text-success">{{ sale.gross_profit }}</strong></div><div>Paid: {{ sale.amount_paid }} | Balance: <span class="text-danger">{{ sale.balance }}</span></div></div>
+</div></div></div>
+<div class="col-lg-4"><div class="card mb-3"><div class="card-body"><h6>Add Payment</h6>
+<form method="post" action="{% url 'sale_add_payment' sale.pk %}">{% csrf_token %}
+<div class="mb-2"><label class="form-label">Amount</label><input name="amount" type="number" step="0.01" min="0" class="form-control" value="{{ sale.balance }}"></div>
+<div class="mb-2"><label class="form-label">Method</label><select name="method" class="form-select"><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank">Bank</option><option value="card">Card</option></select></div>
+<div class="mb-2"><label class="form-label">Reference</label><input name="reference" class="form-control"></div>
+<button class="btn btn-primary btn-sm">Record Payment</button></form></div></div>
+<div class="card"><div class="card-body"><h6>Payments</h6>{% for p in payments %}<div class="border-bottom py-1 small">{{ p.payment_date|date:"Y-m-d H:i" }} - {{ p.amount }} ({{ p.get_method_display }})</div>{% empty %}<div class="text-muted small">No payments.</div>{% endfor %}</div></div></div>
+</div>
+<hr>
+<div class="receipt-box mt-3" id="receipt">
+  <div class="text-center">
+    <h6 class="mb-0">{{ current_business.name }}</h6>
+    <div>{{ current_business.address }}</div><div>{{ current_business.phone }}</div>
+    <div>--------------------------------</div>
+  </div>
+  <div>Receipt: {{ sale.reference }}</div>
+  <div>Date: {{ sale.sale_date|date:"Y-m-d H:i" }}</div>
+  <div>Customer: {{ sale.customer.name|default:'Walk-in' }}</div>
+  <div>--------------------------------</div>
+  {% for i in items %}<div>{{ i.product.name }} x {{ i.quantity_total }} = {{ i.line_total }}</div>{% endfor %}
+  <div>--------------------------------</div>
+  <div>Total: {{ current_business.currency }} {{ sale.total_amount }}</div>
+  <div>Paid: {{ current_business.currency }} {{ sale.amount_paid }}</div>
+  <div>Balance: {{ current_business.currency }} {{ sale.balance }}</div>
+  <div class="text-center mt-2">{{ current_business.receipt_footer }}</div>
+</div>
+{% endblock %}

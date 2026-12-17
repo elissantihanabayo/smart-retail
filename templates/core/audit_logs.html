@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Audit Logs - SmartRetail{% endblock %}
+{% block page_title %}Audit Logs{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+<h5 class="mb-3">Audit Logs</h5>
+<div class="table-responsive"><table class="table table-sm align-middle">
+<thead><tr><th>Time</th><th>User</th><th>Action</th><th>Model</th><th>Description</th></tr></thead>
+<tbody>
+{% for log in logs %}
+<tr><td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td><td>{{ log.user|default:'-' }}</td><td>{{ log.action }}</td><td>{{ log.model_name }} {{ log.object_id }}</td><td>{{ log.description }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">No logs yet.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endblock %}

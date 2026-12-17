@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Backups - SmartRetail{% endblock %}
+{% block page_title %}Backups{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <h5>Backup & Restore</h5>
+      <p class="text-muted small">Download a SQLite database backup (development/simple backup). For PostgreSQL production, use <code>pg_dump</code> on the server. All records are stored electronically.</p>
+      <a class="btn btn-primary mb-3" href="{% url 'backup_download_db' %}"><i class="bi bi-download"></i> Download DB Backup</a>
+      <form method="post">{% csrf_token %}
+        <label class="form-label">Backup note</label>
+        <input name="notes" class="form-control mb-2" placeholder="e.g. End of month backup">
+        <button class="btn btn-outline-secondary">Record Backup</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <h5>Backup Records</h5>
+      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>File</th><th>By</th><th>Notes</th></tr></thead><tbody>
+      {% for b in backups %}<tr><td>{{ b.created_at|date:"Y-m-d H:i" }}</td><td>{{ b.file_name }}</td><td>{{ b.created_by|default:'-' }}</td><td>{{ b.notes }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No backup records yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

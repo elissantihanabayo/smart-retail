@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Sales - SmartRetail{% endblock %}{% block page_title %}Sales{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Sales History</h4><a class="btn btn-primary" href="{% url 'pos' %}">Open POS</a></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3"><div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Reference or customer"></div><div class="col-md-3"><select name="status" class="form-select"><option value="">All</option><option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option><option value="returned" {% if status == 'returned' %}selected{% endif %}>Returned</option></select></div><div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div></form>
+<table class="table align-middle"><thead><tr><th>Ref</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in sales %}<tr><td>{{ s.reference }}</td><td>{{ s.sale_date|date:"Y-m-d H:i" }}</td><td>{{ s.customer.name|default:'Walk-in' }}</td><td>{{ s.total_amount }}</td><td>{{ s.amount_paid }}</td><td>{{ s.balance }}</td><td><span class="badge {% if s.status == 'completed' %}bg-success{% elif s.status == 'returned' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ s.get_status_display }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{% url 'sale_detail' s.pk %}">View</a></td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">No sales.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

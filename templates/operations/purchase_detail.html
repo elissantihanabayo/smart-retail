@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block page_title %}Purchase {{ purchase.reference }}{% endblock %}{% block content %}
+<div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><div><h4 class="page-title">Purchase {{ purchase.reference }}</h4><div class="small-muted">{{ purchase.supplier.name }} | {{ purchase.purchase_date }}</div></div>
+<div>{% if purchase.status != 'received' %}<a class="btn btn-success" href="{% url 'purchase_receive' purchase.pk %}" onclick="return confirm('Receive this purchase and update stock? This should only be done when goods are actually received.')">Receive Stock</a>{% endif %}</div></div>
+<div class="row g-3"><div class="col-lg-8"><div class="card"><div class="card-body"><h6>Items</h6><table class="table table-sm"><thead><tr><th>Product</th><th>Packs</th><th>Pieces</th><th>Total Qty</th><th>Unit Cost</th><th>Line Total</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.product.name }}</td><td>{{ i.quantity_packs }}</td><td>{{ i.quantity_pieces }}</td><td>{{ i.quantity_total }} {{ i.product.unit_name }}</td><td>{{ i.unit_cost }}</td><td>{{ i.line_total }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="text-end"><div>Subtotal: <strong>{{ purchase.subtotal }}</strong></div><div>Discount: {{ purchase.discount_amount }}</div><div>Additional costs: {{ purchase.additional_costs }}</div><div class="fs-5">Total: <strong>{{ current_business.currency }} {{ purchase.total_amount }}</strong></div><div>Paid: {{ purchase.amount_paid }} | Balance: <span class="text-danger">{{ purchase.balance }}</span></div></div>
+</div></div></div>
+<div class="col-lg-4"><div class="card mb-3"><div class="card-body"><h6>Status</h6><p><span class="badge bg-secondary">{{ purchase.get_status_display }}</span></p><p class="small text-muted mb-0">Created by {{ purchase.created_by|default:'-' }}. Received by {{ purchase.received_by|default:'-' }}.</p></div></div>
+<div class="card"><div class="card-body"><h6>Record Payment</h6><form method="post" action="{% url 'purchase_add_payment' purchase.pk %}">{% csrf_token %}{{ payment_form.as_p }}<button class="btn btn-primary btn-sm">Add Payment</button></form>
+<hr><h6>Payments</h6>{% for pay in payments %}<div class="border-bottom py-1 small">{{ pay.payment_date }} - {{ pay.amount }} ({{ pay.get_method_display }})</div>{% empty %}<div class="text-muted small">No payments.</div>{% endfor %}</div></div></div></div>
+{% endblock %}

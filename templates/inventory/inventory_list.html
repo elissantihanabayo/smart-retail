@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Inventory - SmartRetail{% endblock %}{% block page_title %}Inventory{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><div><h4 class="page-title">Inventory</h4><div class="small-muted">Total inventory value: {{ current_business.currency }} {{ total_value|floatformat:2 }}</div></div>
+<div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'movements_list' %}">Stock Movements</a><a class="btn btn-outline-secondary" href="{% url 'adjustments_list' %}">Adjustments</a><a class="btn btn-primary" href="{% url 'adjustment_create' %}">Adjust Stock</a></div></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3"><div class="col-md-3"><select name="stock" class="form-select"><option value="">All stock</option><option value="low" {% if stock == 'low' %}selected{% endif %}>Low stock</option><option value="out" {% if stock == 'out' %}selected{% endif %}>Out of stock</option></select></div><div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div></form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Min</th><th>Avg Cost</th><th>Value</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.sku }}</td><td>{{ p.category|default:'-' }}</td><td>{% if p.is_out_of_stock %}<span class="badge bg-danger">Out</span>{% elif p.is_low_stock %}<span class="badge bg-warning text-dark">Low</span>{% else %}<span class="badge bg-success">OK</span>{% endif %} {{ p.stock_display }}</td><td>{{ p.minimum_stock }}</td><td>{{ p.average_cost|floatformat:2 }}</td><td>{{ p.stock_value|floatformat:2 }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">No products.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

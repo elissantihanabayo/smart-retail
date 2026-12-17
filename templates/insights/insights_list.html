@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Business Insights - SmartRetail{% endblock %}{% block page_title %}Business Decisions & Insights{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Business Decisions & Insights</h4><a class="btn btn-outline-secondary" href="{% url 'restocking_list' %}">Restocking Recommendations</a></div>
+<div class="card"><div class="card-body">
+<p class="text-muted">Rule-based insights generated from your real business records. Review and decide the best action.</p>
+{% for i in insights %}
+<div class="border rounded p-3 mb-3">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <div><h6 class="mb-1">{{ i.title }}</h6><div class="small-muted">{{ i.created_at|date:"Y-m-d H:i" }} | {{ i.get_priority_display }} priority | {{ i.get_status_display }}</div></div>
+    <div class="d-flex gap-1 flex-wrap">
+      <a class="btn btn-sm btn-outline-success" href="{% url 'insight_update_status' i.pk 'accepted' %}">Accept</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'insight_update_status' i.pk 'reviewed' %}">Reviewed</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'insight_update_status' i.pk 'completed' %}">Completed</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'insight_update_status' i.pk 'dismissed' %}">Dismiss</a>
+    </div>
+  </div>
+  <div class="mt-2"><strong>Issue:</strong> {{ i.issue }}</div>
+  <div><strong>Observation:</strong> {{ i.observation }}</div>
+  {% if i.explanation %}<div><strong>Explanation:</strong> {{ i.explanation }}</div>{% endif %}
+  <div><strong>Recommendation:</strong> {{ i.recommendation }}</div>
+  {% if i.metric_value %}<div><strong>Metric:</strong> {{ i.metric_value }}</div>{% endif %}
+</div>
+{% empty %}<div class="text-muted">No insights yet. Add sales, expenses, and products to generate insights.</div>{% endfor %}
+</div></div>
+{% endblock %}

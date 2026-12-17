@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Restocking - SmartRetail{% endblock %}{% block page_title %}Restocking Recommendations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Restocking Recommendations</h4><a class="btn btn-outline-secondary" href="{% url 'insights_home' %}">Business Insights</a></div>
+<div class="card"><div class="card-body">
+<p class="text-muted">Suggestions are based on current stock, minimum stock, and average daily sales (last 30 days). They are recommendations, not automatic purchases.</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Product</th><th>Current</th><th>Min</th><th>Avg Daily Sales</th><th>Days Left</th><th>Suggested Qty</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in recommendations %}
+<tr><td>{{ r.product.name }}</td><td>{{ r.current_stock }}</td><td>{{ r.minimum_stock }}</td><td>{{ r.avg_daily_sales }}</td><td>{{ r.days_until_stockout }}</td><td><strong>{{ r.suggested_quantity }}</strong> {{ r.product.unit_name }}</td><td>{{ r.get_status_display }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'restock_update_status' r.pk 'ordered' %}">Ordered</a> <a class="btn btn-sm btn-outline-success" href="{% url 'restock_update_status' r.pk 'resolved' %}">Resolved</a></td></tr>
+<tr><td colspan="8" class="small text-muted">Reason: {{ r.reason }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">No restocking recommendations right now.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endblock %}

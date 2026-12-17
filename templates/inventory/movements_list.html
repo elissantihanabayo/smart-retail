@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block page_title %}Stock Movements{% endblock %}{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Stock Movements</h4><a class="btn btn-outline-secondary" href="{% url 'inventory_list' %}">Back to Inventory</a></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3"><div class="col-md-4"><select name="product" class="form-select"><option value="">All products</option>{% for p in products %}<option value="{{ p.id }}" {% if product_id == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div><div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div></form>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Unit Cost</th><th>Ref</th><th>Note</th><th>By</th></tr></thead><tbody>
+{% for m in movements %}<tr><td>{{ m.created_at|date:"Y-m-d H:i" }}</td><td>{{ m.product.name }}</td><td>{{ m.get_movement_type_display }}</td><td class="{% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity }}</td><td>{{ m.unit_cost }}</td><td>{{ m.reference }}</td><td>{{ m.note }}</td><td>{{ m.created_by|default:'-' }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">No movements.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

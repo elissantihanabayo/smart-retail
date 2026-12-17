@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}Products - SmartRetail{% endblock %}{% block page_title %}Products{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><h4 class="page-title">Products</h4><a class="btn btn-primary" href="{% url 'product_create' %}"><i class="bi bi-plus-lg"></i> Add Product</a></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name / SKU / barcode"></div>
+  <div class="col-md-3"><select name="category" class="form-select"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if selected_category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select name="stock" class="form-select"><option value="">All stock</option><option value="low" {% if stock == 'low' %}selected{% endif %}>Low stock</option><option value="out" {% if stock == 'out' %}selected{% endif %}>Out of stock</option><option value="in" {% if stock == 'in' %}selected{% endif %}>In stock</option></select></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in products %}
+<tr>
+  <td><div class="fw-semibold">{{ p.name }}</div><div class="small-muted">{{ p.unit_name }} {% if p.units_per_pack > 1 %}({{ p.units_per_pack }} / {{ p.pack_name }}){% endif %}</div></td>
+  <td>{{ p.sku }}</td><td>{{ p.category|default:'-' }}</td>
+  <td>{{ current_business.currency }} {{ p.selling_price|floatformat:2 }}</td>
+  <td>{% if p.is_out_of_stock %}<span class="badge bg-danger">Out</span>{% elif p.is_low_stock %}<span class="badge bg-warning text-dark">Low</span>{% else %}<span class="badge bg-success">OK</span>{% endif %} <span class="small">{{ p.stock_display }}</span></td>
+  <td>{{ p.get_status_display }}</td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'product_detail' p.pk %}">View</a> <a class="btn btn-sm btn-outline-primary" href="{% url 'product_edit' p.pk %}">Edit</a></td>
+</tr>
+{% empty %}<tr><td colspan="7" class="text-muted">No products found.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endblock %}

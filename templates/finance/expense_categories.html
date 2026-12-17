@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block page_title %}Expense Categories{% endblock %}{% block content %}
+<div class="row g-3"><div class="col-md-5"><div class="card"><div class="card-body"><h5>Add Category</h5><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Add</button></form></div></div></div>
+<div class="col-md-7"><div class="card"><div class="card-body"><h5>Categories</h5><ul class="list-group">{% for c in categories %}<li class="list-group-item">{{ c.name }}</li>{% empty %}<li class="list-group-item text-muted">No categories.</li>{% endfor %}</ul></div></div></div></div>
+{% endblock %}

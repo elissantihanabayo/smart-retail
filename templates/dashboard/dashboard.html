@@ -1,0 +1,136 @@
+﻿{% extends 'base.html' %}
+{% block title %}Dashboard - SmartRetail{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+{% if no_business %}
+<div class="alert alert-warning">No business assigned to this account. Please contact the owner.</div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="page-title mb-0">Dashboard</h4>
+    <div class="small-muted">Overview for {{ start }} to {{ end }}</div>
+  </div>
+  <form class="d-flex gap-2 flex-wrap">
+    <select name="period" class="form-select form-select-sm" style="width:auto">
+      <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
+      <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>Yesterday</option>
+      <option value="week" {% if period == 'week' %}selected{% endif %}>This Week</option>
+      <option value="month" {% if period == 'month' %}selected{% endif %}>This Month</option>
+      <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom</option>
+    </select>
+    <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto">
+    <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto">
+    <button class="btn btn-sm btn-primary">Apply</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex justify-content-between"><div><div class="small-muted">Total Sales</div><div class="kpi">{{ current_business.currency }} {{ total_sales|floatformat:2 }}</div><div class="small-muted">{{ sales_count }} transactions</div></div><div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex justify-content-between"><div><div class="small-muted">Gross Profit</div><div class="kpi text-profit">{{ current_business.currency }} {{ gross_profit|floatformat:2 }}</div><div class="small-muted">Revenue - COGS</div></div><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-graph-up"></i></div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex justify-content-between"><div><div class="small-muted">Net Profit</div><div class="kpi {% if net_profit >= 0 %}text-profit{% else %}text-loss{% endif %}">{{ current_business.currency }} {{ net_profit|floatformat:2 }}</div><div class="small-muted">After expenses</div></div><div class="stat-icon bg-info-subtle text-info"><i class="bi bi-calculator"></i></div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card stat-card"><div class="card-body d-flex justify-content-between"><div><div class="small-muted">Total Expenses</div><div class="kpi text-loss">{{ current_business.currency }} {{ total_expenses|floatformat:2 }}</div><div class="small-muted">Operating costs</div></div><div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-wallet2"></i></div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6 col-xl-3"><div class="card"><div class="card-body"><div class="small-muted">Inventory Value</div><div class="fw-bold fs-5">{{ current_business.currency }} {{ inventory_value|floatformat:2 }}</div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card"><div class="card-body"><div class="small-muted">Products</div><div class="fw-bold fs-5">{{ product_count }}</div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card"><div class="card-body"><div class="small-muted">Low / Out of Stock</div><div class="fw-bold fs-5"><span class="text-warning">{{ low_stock_count }}</span> / <span class="text-danger">{{ out_of_stock_count }}</span></div></div></div></div>
+  <div class="col-md-6 col-xl-3"><div class="card"><div class="card-body"><div class="small-muted">Outstanding (Customers / Suppliers)</div><div class="fw-bold fs-6 text-danger">{{ current_business.currency }} {{ outstanding_customer_debts|floatformat:2 }}</div><div class="small text-warning">Suppliers: {{ current_business.currency }} {{ outstanding_supplier_payments|floatformat:2 }}</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <h6 class="mb-3">Sales Trend</h6>
+      <canvas id="salesChart" height="110"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h6 class="mb-3">Top Selling Products</h6>
+      {% for p in top_products %}
+        <div class="d-flex justify-content-between border-bottom py-2"><div>{{ p.items__product__name|default:'Unknown' }}</div><div class="fw-semibold">{{ p.qty }} sold</div></div>
+      {% empty %}<div class="text-muted">No sales in this period.</div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><h6 class="mb-0">Low Stock Alerts</h6><a href="{% url 'inventory_list' %}?stock=low" class="small">View</a></div>
+    {% for p in low_stock_products %}
+      <div class="d-flex justify-content-between py-2 border-bottom"><div><div class="fw-semibold">{{ p.name }}</div><div class="small-muted">{{ p.sku }}</div></div><div class="text-end"><span class="badge bg-warning text-dark">{{ p.stock_quantity }} {{ p.unit_name }}</span></div></div>
+    {% empty %}<div class="text-muted">No low-stock products.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><h6 class="mb-0">Recent Sales</h6><a href="{% url 'sales_list' %}" class="small">View</a></div>
+    {% for s in recent_sales %}
+      <div class="d-flex justify-content-between py-2 border-bottom"><div><div class="fw-semibold">{{ s.reference }}</div><div class="small-muted">{{ s.sale_date|date:"Y-m-d H:i" }}</div></div><div class="fw-semibold">{{ current_business.currency }} {{ s.total_amount|floatformat:2 }}</div></div>
+    {% empty %}<div class="text-muted">No sales yet.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><h6 class="mb-0">Recent Notifications</h6><a href="{% url 'notifications' %}" class="small">View</a></div>
+    {% for n in notifications %}
+      <div class="py-2 border-bottom"><div class="fw-semibold">{{ n.title }}</div><div class="small-muted">{{ n.created_at|date:"Y-m-d H:i" }}</div></div>
+    {% empty %}<div class="text-muted">No notifications.</div>{% endfor %}
+  </div></div></div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const ctx = document.getElementById('salesChart');
+  if (!ctx || !window.Chart) return;
+
+  function themeColors() {
+    const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    return {
+      line: dark ? '#7b86ff' : '#4251f5',
+      fill: dark ? 'rgba(123,134,255,0.20)' : 'rgba(66,81,245,0.10)',
+      grid: dark ? 'rgba(154,175,194,0.18)' : 'rgba(107,127,146,0.16)',
+      tick: dark ? '#9aafc2' : '#6b7f92'
+    };
+  }
+
+  const c = themeColors();
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ trend_labels|safe }},
+      datasets: [{
+        label: 'Sales',
+        data: {{ trend_values|safe }},
+        borderColor: c.line,
+        backgroundColor: c.fill,
+        fill: true,
+        tension: .32,
+        pointRadius: 3,
+        pointHoverRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: c.tick }, grid: { color: c.grid } },
+        y: { beginAtZero: true, ticks: { color: c.tick }, grid: { color: c.grid } }
+      }
+    }
+  });
+
+  document.addEventListener('sr-theme-changed', function () {
+    const nc = themeColors();
+    const ds = chart.data.datasets[0];
+    ds.borderColor = nc.line;
+    ds.backgroundColor = nc.fill;
+    chart.options.scales.x.ticks.color = nc.tick;
+    chart.options.scales.y.ticks.color = nc.tick;
+    chart.options.scales.x.grid.color = nc.grid;
+    chart.options.scales.y.grid.color = nc.grid;
+    chart.update();
+  });
+})();
+</script>
+{% endblock %}
+

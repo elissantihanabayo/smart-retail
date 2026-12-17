@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block page_title %}Confirm{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+<h5>Confirm {{ action_label|default:'Delete' }}</h5>
+<p>Are you sure you want to {{ action_label|default:'delete'|lower }} <strong>{{ object }}</strong>?</p>
+<form method="post">{% csrf_token %}
+<button class="btn btn-danger">{{ action_label|default:'Delete' }}</button>
+<a href="{% url cancel_url %}" class="btn btn-outline-secondary">Cancel</a>
+</form></div></div>
+{% endblock %}

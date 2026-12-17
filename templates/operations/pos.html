@@ -1,0 +1,76 @@
+{% extends 'base.html' %}{% block title %}POS - SmartRetail{% endblock %}{% block page_title %}Sales / POS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><h4 class="page-title">Point of Sale</h4><a href="{% url 'sales_list' %}" class="btn btn-outline-secondary">Sales History</a></div>
+<form method="post" id="posForm">{% csrf_token %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <div class="row g-2 mb-3">
+        <div class="col-md-8"><input id="productSearch" class="form-control" placeholder="Search product by name, SKU, barcode..." oninput="filterProducts()"></div>
+        <div class="col-md-4"><select id="categoryFilter" class="form-select" onchange="filterProducts()"><option value="">All categories</option>{% regroup products by category as cat_list %}{% for g in cat_list %}{% if g.grouper %}<option value="{{ g.grouper.id }}">{{ g.grouper.name }}</option>{% endif %}{% endfor %}</select></div>
+      </div>
+      <div class="table-responsive" style="max-height:420px;overflow:auto"><table class="table table-sm align-middle"><thead><tr><th>Product</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody id="productTable">
+      {% for p in products %}<tr class="prod-row" data-name="{{ p.name|lower }}" data-sku="{{ p.sku|lower }}" data-barcode="{{ p.barcode|lower }}" data-cat="{{ p.category_id|default:'' }}"><td><div class="fw-semibold">{{ p.name }}</div><div class="small-muted">{{ p.sku }}</div></td><td>{{ p.selling_price }}</td><td>{{ p.stock_display }}</td><td><button type="button" class="btn btn-sm btn-primary" onclick='addToCart({{p.id}},"{{p.name|escapejs}}",{{p.selling_price}},{{p.units_per_pack|default:1}},"{{p.unit_name|escapejs}}","{{p.pack_name|escapejs}}",{{p.stock_quantity}})'>Add</button></td></tr>{% endfor %}
+      </tbody></table></div>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <h6>Cart</h6>
+      <div class="table-responsive"><table class="table table-sm" id="cartTable"><thead><tr><th>Item</th><th>Pack</th><th>Piece</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="mb-2"><label class="form-label">Customer</label><select name="customer_id" class="form-select"><option value="{{ walkin.id }}">Walk-in Customer</option>{% for c in customers %}{% if not c.is_walk_in %}<option value="{{ c.id }}">{{ c.name }}</option>{% endif %}{% endfor %}</select></div>
+      <div class="row g-2">
+        <div class="col-6"><label class="form-label">Discount</label><input name="discount_amount" id="discount" type="number" step="0.01" min="0" value="0" class="form-control" oninput="calcTotals()"></div>
+        <div class="col-6"><label class="form-label">Payment Method</label><select name="payment_method" class="form-select"><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank">Bank Transfer</option><option value="card">Card</option><option value="credit">Credit / Deferred</option></select></div>
+        <div class="col-6"><label class="form-label">Amount Paid</label><input name="amount_paid" id="amountPaid" type="number" step="0.01" min="0" value="0" class="form-control"></div>
+        <div class="col-6"><label class="form-label">Notes</label><input name="notes" class="form-control"></div>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between"><span>Subtotal</span><strong id="subtotalText">0.00</strong></div>
+      <div class="d-flex justify-content-between fs-5"><span>Total</span><strong id="totalText">0.00</strong></div>
+      <button class="btn btn-primary w-100 mt-3">Complete Sale</button>
+    </div></div>
+  </div>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterProducts(){
+  const q=document.getElementById('productSearch').value.toLowerCase();
+  const cat=document.getElementById('categoryFilter').value;
+  document.querySelectorAll('.prod-row').forEach(r=>{
+    const match = (!q || r.dataset.name.includes(q) || r.dataset.sku.includes(q) || r.dataset.barcode.includes(q)) && (!cat || r.dataset.cat===cat);
+    r.style.display = match?'':'none';
+  });
+}
+function addToCart(id,name,price,unitsPerPack,unitName,packName,stock){
+  const tbody=document.querySelector('#cartTable tbody');
+  const existing=[...tbody.querySelectorAll('tr')].find(tr=>tr.dataset.id==id);
+  if(existing){ existing.querySelector('.piece').value = parseInt(existing.querySelector('.piece').value||0)+1; calcTotals(); return; }
+  const tr=document.createElement('tr'); tr.dataset.id=id;
+  tr.innerHTML=`<td><input type="hidden" name="product_id[]" value="${id}"><div class="fw-semibold">${name}</div><div class="small-muted">stock: ${stock} ${unitName}</div></td>
+  <td style="width:70px"><input name="packs[]" class="form-control form-control-sm pack" type="number" min="0" value="0" oninput="calcTotals()"></td>
+  <td style="width:70px"><input name="pieces[]" class="form-control form-control-sm piece" type="number" min="0" value="1" oninput="calcTotals()"></td>
+  <td style="width:100px"><input name="price[]" class="form-control form-control-sm price" type="number" min="0" step="0.01" value="${price}" oninput="calcTotals()"></td>
+  <td class="lineTotal">0.00</td>
+  <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove();calcTotals()">x</button></td>`;
+  tr.dataset.units=unitsPerPack;
+  tbody.appendChild(tr); calcTotals();
+}
+function calcTotals(){
+  let subtotal=0;
+  document.querySelectorAll('#cartTable tbody tr').forEach(tr=>{
+    const packs=parseInt(tr.querySelector('.pack').value||0); const pieces=parseInt(tr.querySelector('.piece').value||0);
+    const units=parseInt(tr.dataset.units||1); const price=parseFloat(tr.querySelector('.price').value||0);
+    const qty=packs*units+pieces; const line=qty*price; subtotal+=line; tr.querySelector('.lineTotal').textContent=line.toFixed(2);
+  });
+  const discount=parseFloat(document.getElementById('discount').value||0);
+  const total=Math.max(0, subtotal-discount);
+  document.getElementById('subtotalText').textContent=subtotal.toFixed(2);
+  document.getElementById('totalText').textContent=total.toFixed(2);
+  const amt=document.getElementById('amountPaid'); if(!amt.dataset.touched){ amt.value=total.toFixed(2); }
+}
+document.getElementById('amountPaid').addEventListener('input', ()=>{document.getElementById('amountPaid').dataset.touched='1';});
+</script>
+{% endblock %}

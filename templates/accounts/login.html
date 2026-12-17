@@ -1,0 +1,38 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Login - SmartRetail{% endblock %}
+{% block auth_content %}
+<div class="login-wrap">
+  <div class="login-theme-toggle">
+    <button type="button" class="theme-toggle-btn js-theme-toggle" aria-label="Switch to dark mode" title="Switch theme">
+      <i class="bi bi-moon-stars icon-moon"></i>
+      <i class="bi bi-sun icon-sun"></i>
+    </button>
+  </div>
+  <div class="card login-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <img src="{% static 'img/logo.png' %}" alt="SmartRetail logo" style="width:84px;height:84px;object-fit:contain;" class="mb-3">
+        <h3 class="fw-bold mb-1" style="color:var(--sr-text);">SmartRetail</h3>
+        <p class="small-muted mb-0">Manage Today. Grow Tomorrow.</p>
+      </div>
+      {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit">Sign in</button>
+      </form>
+      <div class="small-muted mt-4 text-center">
+        Secure access for your business workspace.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

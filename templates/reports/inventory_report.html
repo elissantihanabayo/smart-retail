@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block page_title %}Inventory Report{% endblock %}{% block content %}
+<h4 class="page-title mb-3">Inventory Report</h4>
+<div class="card"><div class="card-body"><div class="mb-2">Total inventory value: <strong>{{ current_business.currency }} {{ total_value|floatformat:2 }}</strong></div>
+<table class="table table-sm align-middle"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Avg Cost</th><th>Selling</th><th>Value</th><th>Status</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.sku }}</td><td>{{ p.category|default:'-' }}</td><td>{{ p.stock_display }}</td><td>{{ p.average_cost|floatformat:2 }}</td><td>{{ p.selling_price|floatformat:2 }}</td><td>{{ p.stock_value|floatformat:2 }}</td><td>{% if p.is_out_of_stock %}<span class="badge bg-danger">Out</span>{% elif p.is_low_stock %}<span class="badge bg-warning text-dark">Low</span>{% else %}<span class="badge bg-success">OK</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

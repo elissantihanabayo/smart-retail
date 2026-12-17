@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Settings - SmartRetail{% endblock %}
+{% block page_title %}Business Settings{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <h5 class="mb-3">Business Information</h5>
+      {% for field in bform %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <h5 class="mb-3">Preferences</h5>
+      {% for field in sform %}
+      <div class="form-check mb-2">
+        {{ field }} <label class="form-check-label">{{ field.label }}</label>
+      </div>
+      {% endfor %}
+      <hr>
+      <p class="small text-muted mb-2">Tax, receipt, and notification settings are configurable. All documents/receipts are handled electronically (no hardware required).</p>
+<div class="alert alert-warning small mb-0"><strong>Security:</strong> Use strong passwords, change the default owner password, keep DEBUG off in production, and enable HTTPS/secure cookies in <code>.env</code> when deploying.</div>
+    </div></div>
+  </div>
+</div>
+<div class="mt-3"><button class="btn btn-primary">Save Settings</button></div>
+</form>
+{% endblock %}

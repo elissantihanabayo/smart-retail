@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Customers - SmartRetail{% endblock %}{% block page_title %}Customers{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4 class="page-title">Customers</h4><a href="{% url 'customer_create' %}" class="btn btn-primary">Add Customer</a></div>
+<div class="card"><div class="card-body">
+<form class="row g-2 mb-3"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search customer"></div><div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div></form>
+<table class="table"><thead><tr><th>Name</th><th>Phone</th><th>Total Purchases</th><th>Outstanding</th><th></th></tr></thead><tbody>
+{% for c in customers %}<tr><td>{{ c.name }} {% if c.is_walk_in %}<span class="badge bg-secondary">Walk-in</span>{% endif %}</td><td>{{ c.phone|default:'-' }}</td><td>{{ current_business.currency }} {{ c.total_purchases_amount|floatformat:2 }}</td><td class="{% if c.outstanding_balance > 0 %}text-danger{% endif %}">{{ current_business.currency }} {{ c.outstanding_balance|floatformat:2 }}</td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'customer_detail' c.pk %}">View</a> <a class="btn btn-sm btn-outline-primary" href="{% url 'customer_edit' c.pk %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">No customers.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
