@@ -13,6 +13,8 @@ SmartRetail is a local web app for managing retail operations: products, invento
    - Password: `SmartRetail@2026`
 4. Go to **Profile > Change Password** immediately.
 
+> If an older `.env` still contains `yourdomain.com` or a placeholder PostgreSQL URL, re-run `setup.ps1`; it will replace those placeholder values with safe local defaults automatically.
+
 ### Option B (manual)
 ```powershell
 cd path\to\smart-retail

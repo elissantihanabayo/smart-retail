@@ -11,6 +11,9 @@ Write-Host '[SmartRetail] Installing dependencies...'
 if (-not (Test-Path '.env')) {
   Copy-Item '.env.example' '.env'
   Write-Host '[SmartRetail] Created .env from .env.example. Please review it.'
+} elseif (Select-String -Path '.env' -Pattern 'yourdomain\.com|user:password@localhost:5432/smartretail|replace-with-a-long-random-secret-key' -Quiet) {
+  Write-Host '[SmartRetail] Existing .env contains placeholder production values. Replacing with local defaults...' -ForegroundColor Yellow
+  Copy-Item '.env.example' '.env' -Force
 }
 Write-Host '[SmartRetail] Applying migrations...'
 .\.venv\Scripts\python.exe manage.py migrate

@@ -17,9 +17,23 @@ env = environ.Env(
 )
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
-SECRET_KEY = env('SECRET_KEY') or get_random_secret_key()
-DEBUG = env('DEBUG')
-ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+# Old production example values are treated as "not configured" so that
+# copying the sample file never breaks a local SQLite run.
+raw_secret_key = env('SECRET_KEY')
+raw_allowed_hosts = env('ALLOWED_HOSTS')
+raw_db_url = env('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+raw_csrf_origins = env('CSRF_TRUSTED_ORIGINS', default=[])
+placeholder_env = (
+    'yourdomain.com' in str(raw_allowed_hosts)
+    or 'yourdomain.com' in str(raw_csrf_origins)
+    or 'user:password@localhost:5432/smartretail' in str(raw_db_url)
+    or raw_secret_key == 'replace-with-a-long-random-secret-key'
+)
+
+SECRET_KEY = get_random_secret_key() if placeholder_env or not raw_secret_key else raw_secret_key
+DEBUG = True if placeholder_env else env('DEBUG')
+
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost'] if placeholder_env else raw_allowed_hosts
 if isinstance(ALLOWED_HOSTS, str):
     ALLOWED_HOSTS = [h.strip() for h in ALLOWED_HOSTS.split(',') if h.strip()]
 if DEBUG:
@@ -77,8 +91,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+database_url = f"sqlite:///{BASE_DIR / 'db.sqlite3'}" if placeholder_env else raw_db_url
 DATABASES = {
-    'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+    'default': environ.Env.db_url_config(database_url)
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -130,10 +145,10 @@ SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 hours
 PASSWORD_RESET_TIMEOUT = 60 * 30
 
 # Production toggles (set via .env when deploying)
-SECURE_SSL_REDIRECT = env('SECURE_SSL_REDIRECT')
-SESSION_COOKIE_SECURE = env('SESSION_COOKIE_SECURE')
-CSRF_COOKIE_SECURE = env('CSRF_COOKIE_SECURE')
-CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
+SECURE_SSL_REDIRECT = False if placeholder_env else env('SECURE_SSL_REDIRECT')
+SESSION_COOKIE_SECURE = False if placeholder_env else env('SESSION_COOKIE_SECURE')
+CSRF_COOKIE_SECURE = False if placeholder_env else env('CSRF_COOKIE_SECURE')
+CSRF_TRUSTED_ORIGINS = [] if placeholder_env else env('CSRF_TRUSTED_ORIGINS')
 if isinstance(CSRF_TRUSTED_ORIGINS, str):
     CSRF_TRUSTED_ORIGINS = [o.strip() for o in CSRF_TRUSTED_ORIGINS.split(',') if o.strip()]
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
